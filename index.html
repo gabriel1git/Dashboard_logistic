@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Logístico</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f5f5f5;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+    font-size:2.2rem;
+}
+
+.dashboard{
+    display:grid;
+    grid-template-columns:250px 1fr;
+    gap:20px;
+}
+
+.kpis{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.card h3{
+    margin-bottom:15px;
+    color:#333;
+}
+
+.valor{
+    font-size:2rem;
+    font-weight:bold;
+}
+
+.alerta{
+    color:red;
+}
+
+.conteudo{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.graficos{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px;
+}
+
+.grafico-box{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    height:400px;
+}
+
+.grafico-box h3{
+    margin-bottom:15px;
+}
+
+canvas{
+    width:100% !important;
+    height:320px !important;
+}
+
+.tabela-box{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    overflow-x:auto;
+}
+
+.tabela-box h2{
+    margin-bottom:15px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:700px;
+}
+
+th{
+    background:#ececec;
+}
+
+th,td{
+    padding:12px;
+    border:1px solid #ddd;
+    text-align:center;
+}
+
+.atrasada{
+    background:#ffe4e4;
+}
+
+.critica{
+    background:#ffbdbd;
+    font-weight:bold;
+}
+
+/* TABLET */
+
+@media(max-width:1024px){
+
+    .dashboard{
+        grid-template-columns:1fr;
+    }
+
+    .kpis{
+        flex-direction:row;
+        flex-wrap:wrap;
+    }
+
+    .card{
+        flex:1 1 220px;
+    }
+
+}
+
+/* CELULAR */
+
+@media(max-width:768px){
+
+    h1{
+        font-size:1.8rem;
+    }
+
+    .graficos{
+        grid-template-columns:1fr;
+    }
+
+    .grafico-box{
+        height:350px;
+    }
+
+    .kpis{
+        flex-direction:column;
+    }
+
+    .card{
+        width:100%;
+    }
+
+    table{
+        min-width:600px;
+    }
+
+}
+
+</style>
+</head>
+<body>
+
+<h1>Dashboard Logístico</h1>
+
+<div class="dashboard">
+
+    <!-- KPIs -->
+
+    <div class="kpis">
+
+        <div class="card">
+            <h3>Total Entregas</h3>
+            <div class="valor">10</div>
+        </div>
+
+        <div class="card">
+            <h3>Entregas Atrasadas</h3>
+            <div class="valor">7</div>
+        </div>
+
+        <div class="card">
+            <h3>% de Atraso</h3>
+            <div class="valor">70%</div>
+        </div>
+
+        <div class="card">
+            <h3>Maior Atraso</h3>
+            <div class="valor alerta">7 dias</div>
+        </div>
+
+    </div>
+
+    <!-- CONTEÚDO -->
+
+    <div class="conteudo">
+
+        <div class="graficos">
+
+            <div class="grafico-box">
+                <h3>Entregas Atrasadas por Transportadora</h3>
+                <canvas id="transportadoraChart"></canvas>
+            </div>
+
+            <div class="grafico-box">
+                <h3>Atrasos por Região</h3>
+                <canvas id="regiaoChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="tabela-box">
+
+            <h2>Entregas Atrasadas (Priorizadas)</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Transportadora</th>
+                        <th>Região</th>
+                        <th>Prazo</th>
+                        <th>Real</th>
+                        <th>Atraso</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr class="critica">
+                        <td>306</td>
+                        <td>FlashLog</td>
+                        <td>Sul</td>
+                        <td>5</td>
+                        <td>12</td>
+                        <td>7</td>
+                    </tr>
+
+                    <tr class="critica">
+                        <td>303</td>
+                        <td>FlashLog</td>
+                        <td>Nordeste</td>
+                        <td>4</td>
+                        <td>9</td>
+                        <td>5</td>
+                    </tr>
+
+                    <tr class="atrasada">
+                        <td>305</td>
+                        <td>ViaCargo</td>
+                        <td>Centro-Oeste</td>
+                        <td>2</td>
+                        <td>6</td>
+                        <td>4</td>
+                    </tr>
+
+                    <tr class="atrasada">
+                        <td>310</td>
+                        <td>ViaCargo</td>
+                        <td>Nordeste</td>
+                        <td>4</td>
+                        <td>8</td>
+                        <td>4</td>
+                    </tr>
+
+                    <tr class="atrasada">
+                        <td>301</td>
+                        <td>RotaMax</td>
+                        <td>Sudeste</td>
+                        <td>3</td>
+                        <td>7</td>
+                        <td>4</td>
+                    </tr>
+
+                    <tr class="atrasada">
+                        <td>307</td>
+                        <td>RotaMax</td>
+                        <td>Sul</td>
+                        <td>6</td>
+                        <td>9</td>
+                        <td>3</td>
+                    </tr>
+
+                    <tr class="atrasada">
+                        <td>308</td>
+                        <td>ViaCargo</td>
+                        <td>Sudeste</td>
+                        <td>3</td>
+                        <td>4</td>
+                        <td>1</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+new Chart(document.getElementById('transportadoraChart'), {
+
+    type:'bar',
+
+    data:{
+        labels:['RotaMax','ViaCargo','FlashLog'],
+        datasets:[{
+            label:'Quantidade de atrasos',
+            data:[2,3,2],
+            backgroundColor:[
+                '#4e79a7',
+                '#59a14f',
+                '#f28e2b'
+            ]
+        }]
+    },
+
+    options:{
+        responsive:true,
+        maintainAspectRatio:false
+    }
+
+});
+
+new Chart(document.getElementById('regiaoChart'), {
+
+    type:'bar',
+
+    data:{
+        labels:['Sudeste','Sul','Nordeste','Norte','Centro-Oeste'],
+        datasets:[{
+            label:'Quantidade de atrasos',
+            data:[2,2,2,0,1],
+            backgroundColor:'#4e79a7'
+        }]
+    },
+
+    options:{
+        responsive:true,
+        maintainAspectRatio:false
+    }
+
+});
+
+</script>
+
+</body>
+</html>
